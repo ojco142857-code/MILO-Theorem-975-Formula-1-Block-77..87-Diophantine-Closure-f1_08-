@@ -1,0 +1,29 @@
+﻿=== REGISTRO DE VERIFICACION FORMAL — TEOREMA #975 DE MILO ===
+FECHA_LOCAL_HONDA: 2026-12-20 12:16:29
+TOOLCHAIN: leanprover/lean4:v4.36.0 + Mathlib v4.36.0 (serie, LEAN_NUM_THREADS=1, -j 1)
+PAQUETE: Teorema975BloqueF108
+
+--- [1/2] Teorema975BloqueF108.lean ---
+'CuadradosMagicos3x3.Nivel3.Seccion8_55.CierreAislado6M.f1_08' does not depend on any axioms
+EXIT_CODE_1: 0
+
+--- [2/2] Teorema975BloqueF108Verificado.lean ---
+'CuadradosMagicos3x3.Nivel3.Seccion8_55.CierreAislado6M.f1_08' does not depend on any axioms
+'CuadradosMagicos3x3.Nivel3.Seccion8_55.CierreAislado6M.identidad_pitagorica_y_paridad_f1_975' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CuadradosMagicos3x3.Nivel3.Seccion8_55.CierreAislado6M.mod289_raices_K_de_g_975' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CuadradosMagicos3x3.Nivel3.Seccion8_55.CierreAislado6M.exclusion_diofantica_bloque_f1_08_975' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CuadradosMagicos3x3.Nivel3.Seccion8_55.CierreAislado6M.testigo_unico_y_necesidad_bloque_f1_08_975' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CuadradosMagicos3x3.Nivel3.Seccion8_55.CierreAislado6M.teorema_975_maestro' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+EXIT_CODE_2: 0
+
+LEAN_ACTIVOS: 0

@@ -1,0 +1,251 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,url}
+
+\setlength{\hoffset}{0cm}
+\setlength{\voffset}{0cm}
+\setlength{\oddsidemargin}{-0.04cm}
+\setlength{\evensidemargin}{-0.04cm}
+\setlength{\textwidth}{16cm}
+\setlength{\topmargin}{-0.04cm}
+\setlength{\headheight}{0cm}
+\setlength{\headsep}{0cm}
+\setlength{\textheight}{24.7cm}
+\setlength{\footskip}{1cm}
+\setlength{\emergencystretch}{3em}
+\def\UrlBreaks{\do\/\do\_\do\.\do\-}
+
+\title{\textbf{Demostraci\'on completa del Teorema \#975 de MILO (\texttt{f1\_08}): cierre diof\'antico del bloque $77 \le j \le 87$ de la F\'ormula 1 en $N_* \le 6\,034\,536$}}
+\author{Guillermo Antonio Rojas Avil\'es\\
+MILO, Honda, Tolima, Colombia\\
+\url{https://cuadradosmagicos3x3.com/}}
+\date{20 de diciembre de 2026}
+
+\makeatletter
+\newcommand{\tablacaption}[1]{%
+  \refstepcounter{table}%
+  \par\smallskip\noindent\parbox{\textwidth}{\centering\small\textbf{Tabla \thetable:} #1}\par\medskip
+}
+\makeatother
+
+\begin{document}
+\maketitle
+
+\section{Introducci\'on y alcance del resultado}
+
+En el problema $9/9$ de cuadrados m\'agicos $3\times 3$ estrictamente positivos ($+z^2 > 0$, $z \in \mathbb{Z}_{>0}$, ocho sumas m\'agicas iguales y primitividad), el Nivel 3 ($N_3$, $\omega(E) = 3$) ha sido reducido en el sector $17 \mid m_G$ con $\neg\operatorname{IsSquare}(N_* \bmod 17)$ y $1 \le N_* \le 6\,034\,536$ al punto aislado $k_1 = t = m_0 = 1$ ($F = m_G = 289$, Secci\'on 8.53). Bajo esa reducci\'on, toda soluci\'on primitiva induce enteros $(N_*, g, z, \tilde{u}, K_1, L_1)$ tales que
+\begin{align*}
+K_1^2 + L_1^2 &= 289 N_*, \\
+9 K_1^2 + L_1^2 &= g^2, \\
+g^2 &= 289^2 z^2 + \tilde{u}^2 \qquad (z \neq 0,\; \tilde{u} \neq 0),
+\end{align*}
+con $17 \nmid g$, $\gcd(|g|, N_*) = 1$ (Secci\'on 8.29) y la condici\'on \path{pasaFiltrosN854} sobre $N_*$: $N_* \equiv 1 \pmod 8$, $N_* \bmod 17 \in \{3, 5, 6, 7, 10, 11, 12, 14\}$ y $(3 \nmid N_* \lor 9 \mid N_*)$.
+
+En la Secci\'on 8.55, el teorema \path{parametrizacion_dos_formulas_6M} del m\'odulo \path{FORMAL_N3/CierreAislado6M_8_55.lean} demuestra que todo $|g|$ posible en esta franja pertenece o bien a la \emph{F\'ormula 1} ($R_1 \cup R_3$, $\tilde{u}$ par),
+\[
+g_1(j) = \frac{83\,521 + (2j+1)^2}{2}, \qquad 0 \le j \le 203,
+\]
+o bien a la \emph{F\'ormula 2} ($R_2$, $\tilde{u}$ impar), $g_2(j) = 83\,521 + 4 j^2$ ($1 \le j \le 102$).
+
+\medskip
+\noindent\textbf{Enunciado completo del Teorema \#975 (\path{f1_08}) y motores estructurales.}
+\begin{itemize}
+\item \textbf{Teorema \#975 (\path{f1_08}):} \path{f1Libre 77 11 = true} en el n\'ucleo puro de Lean 4 ($0$ axiomas).
+\item \textbf{Motor 1 (\path{identidad_pitagorica_y_paridad_f1_975}):} Para todo $j \in \mathbb{N}$, con $z = 2j+1$, $g_1(j) = (83\,521 + z^2)/2$ y $\tilde{u}_1(j) = (83\,521 - z^2)/2$, se cumplen $g_1(j)^2 = 289^2 z^2 + \tilde{u}_1(j)^2$ y $g_1(j) \equiv 1 \pmod 4$. Adem\'as, si $77 \le j \le 87$, entonces $53\,773 \le g_1(j) \le 57\,073$ y $17 \nmid g_1(j)$.
+\item \textbf{Motor 2 (\path{mod289_raices_K_de_g_975}):} Si $g, K \in \mathbb{N}$ verifican $17 \nmid g$ y $289 \mid (g^2 - 8 K^2)$, entonces $K \equiv 61 g \pmod{289}$ o $K \equiv 228 g \pmod{289}$.
+\item \textbf{Motor 3 (\path{exclusion_diofantica_bloque_f1_08_975}):} Para todo $j \in [77, 87]$ y cualesquiera $N_*, g, K_1, L_1 \in \mathbb{Z}$ con $|g| = g_1(j)$, $1 \le N_* \le 6\,034\,536$, \path{pasaFiltrosN854}$(N_*) = \texttt{true}$, $\gcd(|g|, N_*) = 1$, $K_1^2 + L_1^2 = 289 N_*$ y $9 K_1^2 + L_1^2 = g^2$, se deduce \path{False}.
+\item \textbf{Motor 4 (\path{testigo_unico_y_necesidad_bloque_f1_08_975}):} El \'unico par del bloque que supera la criba de $15$ m\'odulos cuadr\'aticos es $(j, g, K_1, L_1, N_*) = (86, 56\,725, 12\,455, 42\,680, 6\,839\,825)$, que satisface las tres ecuaciones diof\'anticas y \path{pasaFiltrosN854}, pero falla doblemente por $N_* > 6\,034\,536$ y $\gcd(g, N_*) = 25 \neq 1$.
+\end{itemize}
+
+\medskip
+\noindent\textbf{Delimitaci\'on honesta del alcance.}
+Esta demostraci\'on cierra de forma autocontenida e incondicional el bloque $77 \le j \le 87$ de la F\'ormula 1 dentro de la franja aislada $1 \le N_* \le 6\,034\,536$ del sector $17 \mid m_G$, $\neg\operatorname{IsSquare}(N_* \bmod 17)$ (y evidencia adem\'as que ning\'un candidato coprimo sobrevive en este bloque ni siquiera por encima de $6\,034\,536$). Quedan abiertos el cierre de las franjas superiores $N_* \ge 6\,034\,553$, los restantes sectores de $c = 2$ y $c = 1$ de $N_3$, el cierre global de $N_3$ y el problema general $9/9$ con $\omega(E) \ge 4$.
+
+\section{Paso 1: Derivaci\'on algebraica de la F\'ormula 1, paridad y cotas}
+
+Sea $j \in \mathbb{N}$ y definamos $z = 2j + 1$. Calculamos la suma $83\,521 + z^2$:
+\begin{align*}
+83\,521 + (2j + 1)^2 &= 83\,521 + 4 j^2 + 4 j + 1 \\
+                     &= 83\,522 + 4 j(j+1) \\
+                     &= 2 \bigl(41\,761 + 2 j(j+1)\bigr).
+\end{align*}
+Por tanto, la divisi\'on exacta por $2$ en $\mathbb{N}$ produce
+\[
+g_1(j) = \frac{83\,521 + (2j+1)^2}{2} = 41\,761 + 2 j(j+1).
+\]
+An\'alogamente, en $\mathbb{Z}$ tenemos
+\begin{align*}
+83\,521 - (2j+1)^2 &= 83\,520 - 4 j(j+1) = 2 \bigl(41\,760 - 2 j(j+1)\bigr), \\
+\tilde{u}_1(j) &= \frac{83\,521 - (2j+1)^2}{2} = 41\,760 - 2 j(j+1).
+\end{align*}
+De estas dos expresiones exactas se siguen tres propiedades inmediatas:
+
+\begin{enumerate}
+\item \emph{Identidad pitag\'orica universal.} Como $83\,521 = 289^2$,
+\begin{align*}
+4 g_1(j)^2 &= (2 g_1(j))^2 = (83\,521 + z^2)^2 \\
+           &= 4 \cdot 83\,521 \cdot z^2 + (83\,521 - z^2)^2 \\
+           &= 4 \cdot 289^2 z^2 + (2 \tilde{u}_1(j))^2 \\
+           &= 4 \bigl(289^2 z^2 + \tilde{u}_1(j)^2\bigr).
+\end{align*}
+Dividiendo por $4$ en $\mathbb{Z}$, resulta $g_1(j)^2 = 289^2 (2j+1)^2 + \tilde{u}_1(j)^2$ para todo $j \in \mathbb{N}$.
+
+\item \emph{Ley de paridad m\'odulo $4$.} Para todo $j \in \mathbb{N}$, el producto de dos enteros consecutivos $j(j+1)$ es par: si $j = 2k$, entonces $j(j+1) = 2k(2k+1)$; si $j = 2k+1$, entonces $j(j+1) = 2(2k+1)(k+1)$. Luego $4 \mid 2 j(j+1)$, y como $41\,761 = 4 \cdot 10\,440 + 1$, se concluye
+\[
+g_1(j) \equiv 1 \pmod 4 \qquad (\text{en particular, } g_1(j) \text{ es siempre impar}).
+\]
+
+\item \emph{Cotas exactas y no divisibilidad por $17$ en el bloque $77 \le j \le 87$.} La funci\'on $j \mapsto g_1(j)$ es estrictamente creciente en $\mathbb{N}$. Evaluando en los extremos del bloque:
+\begin{align*}
+g_1(77) &= \frac{83\,521 + 155^2}{2} = \frac{83\,521 + 24\,025}{2} = \frac{107\,546}{2} = 53\,773, \\
+g_1(87) &= \frac{83\,521 + 175^2}{2} = \frac{83\,521 + 30\,625}{2} = \frac{114\,146}{2} = 57\,073.
+\end{align*}
+As\'i, $53\,773 \le g_1(j) \le 57\,073 < 125\,282$ para todo $j \in [77, 87]$. Adem\'as, como $2 g_1(j) = 289^2 + (2j+1)^2 \equiv (2j+1)^2 \pmod{17}$ y $17$ es primo impar, $17 \mid g_1(j)$ equivale a $17 \mid (2j+1)$. En $[77, 87]$, $2j+1 \in \{155, 157, \dots, 175\}$; como $153 = 9 \cdot 17 < 155$ y $175 < 187 = 11 \cdot 17$ (y $10 \cdot 17 = 170$ es par), ning\'un $j \in [77, 87]$ satisface $17 \mid g_1(j)$.
+\end{enumerate}
+
+\section{Paso 2: Levantamiento de Hensel m\'odulo $289$}
+
+Supongamos que $g, K \in \mathbb{N}$ satisfacen $17 \nmid g$ y $289 \mid (g^2 - 8 K^2)$. Sea $q \in \mathbb{Z}$ tal que $g^2 - 8 K^2 = 289 q$. Observemos que
+\[
+8 \cdot 61^2 = 8 \cdot 3\,721 = 29\,768 = 103 \cdot 289 + 1.
+\]
+Entonces:
+\begin{align*}
+8 (K - 61 g)(K + 61 g) &= 8 K^2 - (8 \cdot 61^2) g^2 \\
+                       &= 8 K^2 - (103 \cdot 289 + 1) g^2 \\
+                       &= -(g^2 - 8 K^2) - 289 (103 g^2) \\
+                       &= 289 \bigl(-(q + 103 g^2)\bigr).
+\end{align*}
+Luego $289 \mid 8 (K - 61 g)(K + 61 g)$. Como $1 \cdot 289 + (-36) \cdot 8 = 1$, se tiene $\gcd(289, 8) = 1$, por lo que
+\[
+289 \mid (K - 61 g)(K + 61 g).
+\]
+En particular, $17 \mid (K - 61 g)(K + 61 g)$. Como $17$ es primo, $17$ divide al menos a uno de los dos factores. Mostramos que no puede dividir a ambos simult\'aneamente: si $17 \mid (K + 61 g)$ y $17 \mid (K - 61 g)$, entonces $17$ divide a su diferencia
+\[
+(K + 61 g) - (K - 61 g) = 122 g.
+\]
+Pero $(-43) \cdot 17 + 6 \cdot 122 = -731 + 732 = 1$, luego $\gcd(17, 122) = 1$, lo cual forzar\'ia $17 \mid g$, contradiciendo la hip\'otesis $17 \nmid g$.
+
+Analizamos los dos casos excluyentes:
+\begin{itemize}
+\item Si $17 \mid (K - 61 g)$, entonces $17 \nmid (K + 61 g)$, por lo que $\gcd(17, K + 61 g) = 1$ y, multiplicando consigo misma, $\gcd(289, K + 61 g) = 1$. De $289 \mid (K - 61 g)(K + 61 g)$ se sigue $289 \mid (K - 61 g)$, es decir, $K \equiv 61 g \pmod{289}$.
+\item Si $17 \mid (K + 61 g)$, an\'alogamente $\gcd(289, K - 61 g) = 1$, luego $289 \mid (K + 61 g)$. Escribiendo $K + 61 g = 289 t$, obtenemos
+\[
+K - 228 g = (K + 61 g) - 289 g = 289 (t - g),
+\]
+es decir, $K \equiv 228 g \pmod{289}$.
+\end{itemize}
+Esto completa la demostraci\'on de \path{mod289_raices_K_de_g_975}.
+
+\section{Paso 3: Solidez de la criba cuadr\'atica \texttt{pasaQR6M} y acotaci\'on de $q$}
+
+Para cada m\'odulo $m \in \{16, 9, 5, 7, 11, 13, 19, 23, 29, 31, 37, 41, 43, 47, 53\}$, la funci\'on booleana correspondiente \path{esSq}$_m(x)$ depende \'unicamente de $x \bmod m$ y devuelve \path{true} exactamente en el conjunto de residuos cuadr\'aticos $\{r^2 \bmod m : 0 \le r < m\}$. Por reducci\'on modular,
+\[
+(L \cdot L) \bmod m = ((L \bmod m) \cdot (L \bmod m)) \bmod m,
+\]
+de modo que basta comprobar finitamente $\forall r \in \mathrm{Fin}\,m,\; \texttt{esSq}_m(r^2) = \texttt{true}$ para deducir $\texttt{esSq}_m(L^2) = \texttt{true}$ para todo $L \in \mathbb{N}$ (lema \path{sq_mod_sound_975}). La conjunci\'on de los $15$ m\'odulos certifica incondicionalmente \path{pasaQR6M_sq_975}:
+\[
+\forall L \in \mathbb{N}, \qquad \texttt{pasaQR6M}(L^2) = \texttt{true}.
+\]
+
+Por otra parte, de $9 K_1^2 + L_1^2 = g^2$ se deduce $9 K_1^2 \le g^2$. En el bloque $77 \le j \le 87$ hemos probado $|g| \le 57\,073$. Si fuera $|K_1| \ge 19\,025$, tendr\'iamos
+\[
+9 K_1^2 \ge 9 \cdot 19\,025^2 = 3\,257\,555\,625 > 3\,257\,327\,329 = 57\,073^2 \ge g^2,
+\]
+contradicci\'on. Por tanto $|K_1| \le 19\,024$, y escribiendo $|K_1| = r_0 + 289 q$ con $r_0 = |K_1| \bmod 289$, el cociente satisface
+\[
+q = \left\lfloor \frac{|K_1|}{289} \right\rfloor \le \left\lfloor \frac{19\,024}{289} \right\rfloor = 65 < 150.
+\]
+As\'i, el rango $q \in [0, 149]$ examinado por \path{raizLibre6M} cubre completamente todas las soluciones potenciales del bloque sin ninguna p\'erdida de cobertura.
+
+\section{Paso 4: Puente diof\'antico completo desde el Teorema \#975 (\texttt{f1\_08})}
+
+Supongamos por contradicci\'on que existen $j \in \mathbb{N}$ con $77 \le j \le 87$ y enteros $N_*, g, K_1, L_1 \in \mathbb{Z}$ satisfaciendo las hip\'otesis de \path{exclusion_diofantica_bloque_f1_08_975}: $|g| = g_1(j)$, $1 \le N_* \le 6\,034\,536$, \path{pasaFiltrosN854}$(N_*) = \texttt{true}$, $\gcd(|g|, N_*) = 1$, $K_1^2 + L_1^2 = 289 N_*$ y $9 K_1^2 + L_1^2 = g^2$.
+
+\begin{enumerate}
+\item Por el Teorema \#975 (\path{f1_08 : f1Libre 77 11 = true}) y el lema de extracci\'on \path{allRange_sound_975} aplicado a $77 \le j < 77 + 11$, obtenemos
+\[
+\texttt{gLibre6M}(|g|) = \texttt{true}.
+\]
+\item Por el Paso 1, $|g| \equiv 1 \pmod 4$ (impar), $|g| \le 57\,073 \le 125\,282$ y $|g| \bmod 17 \neq 0$. Por consiguiente, la guarda inicial de \path{gLibre6M} es \path{false} y se extraen ambas conjunciones:
+\[
+\texttt{raizLibre6M}(|g|, |g|^2, 61) = \texttt{true} \quad \text{y} \quad \texttt{raizLibre6M}(|g|, |g|^2, 228) = \texttt{true}.
+\]
+\item Restando $K_1^2 + L_1^2 = 289 N_*$ de $9 K_1^2 + L_1^2 = g^2$ resulta $|g|^2 - 8 |K_1|^2 = 289 N_*$, luego $289 \mid (|g|^2 - 8 |K_1|^2)$. Por el Paso 2 (Motor 2), existe $c \in \{61, 228\}$ tal que $|K_1| \equiv c |g| \pmod{289}$.
+\item Sea $q = \lfloor |K_1| / 289 \rfloor$. Por el Paso 3, $q < 150$, y como \path{raizLibre6M} comprueba \path{allRange 0 50}, \path{allRange 50 50} y \path{allRange 100 50}, \path{allRange_sound_975} produce
+\[
+\texttt{parLibre6M}(|g|, |g|^2, (c |g|) \bmod 289, q) = \texttt{true}.
+\]
+\item Como $(c |g|) \bmod 289 + 289 q = |K_1|$, al desplegar \path{parLibre6M} cada una de las cinco ramas de salida se descarta:
+\begin{itemize}
+\item $|g|^2 < 9 |K_1|^2$ es falso porque $9 |K_1|^2 + |L_1|^2 = |g|^2$;
+\item \path{!pasaQR6M}$(|g|^2 - 9 |K_1|^2)$ es falso porque $|g|^2 - 9 |K_1|^2 = |L_1|^2$ y \path{pasaQR6M_sq_975} da \path{true};
+\item $(|g|^2 - 8 |K_1|^2)/289 = N_*$ satisface $N_* \neq 0$ y $N_* \le 6\,034\,536$;
+\item \path{!pasaFiltrosN854}$(N_*)$ es falso por hip\'otesis;
+\item finalmente, la \'ultima rama eval\'ua \path{Nat.gcd |g| N_* != 1}, que es \path{false} por la hip\'otesis $\gcd(|g|, N_*) = 1$.
+\end{itemize}
+\end{enumerate}
+Se llega as\'i a \path{false = true}, contradicci\'on. Esto demuestra incondicionalmente \path{exclusion_diofantica_bloque_f1_08_975}.
+
+\section{Paso 5: Auditor\'ia exacta del bloque y testigo \'unico $j = 86$}
+
+El script independiente \path{PRUEBAS/verificar_teorema_975_sympy.py} recorre en aritm\'etica entera exacta todos los $11$ \'indices $j \in [77, 87]$ y los $150$ valores de $q$ en ambas ramas $c \in \{61, 228\}$. En total aparecen exactamente $1\,408$ pares con $9 K_1^2 \le g_1(j)^2$ (entre $125$ y $132$ pares por \'indice). De ellos, $1\,407$ fallan la criba cuadr\'atica \path{pasaQR6M}.
+
+El \textbf{\'unico par} en todo el bloque que supera \path{pasaQR6M} es $j = 86$, $c = 61$, $q = 43$:
+\begin{align*}
+z &= 2 \cdot 86 + 1 = 173, \\
+g &= \frac{83\,521 + 173^2}{2} = \frac{113\,450}{2} = 56\,725 = 5^2 \cdot 2\,269, \\
+\tilde{u} &= \frac{83\,521 - 173^2}{2} = \frac{53\,592}{2} = 26\,796, \\
+r_0 &= (61 \cdot 56\,725) \bmod 289 = 28, \\
+K_1 &= 28 + 289 \cdot 43 = 12\,455 = 5 \cdot 2\,491, \\
+L_1^2 &= 56\,725^2 - 9 \cdot 12\,455^2 = 3\,217\,725\,625 - 1\,396\,143\,225 = 1\,821\,582\,400 = 42\,680^2, \\
+N_* &= \frac{56\,725^2 - 8 \cdot 12\,455^2}{289} = \frac{1\,976\,709\,425}{289} = 6\,839\,825 = 5^2 \cdot 273\,593.
+\end{align*}
+La Tabla~\ref{tab:testigo975} resume todas las verificaciones del testigo $j = 86$ y su doble descarte.
+
+\begin{center}
+\footnotesize
+\begin{tabular}{|p{4.8cm}|p{8.0cm}|p{1.8cm}|}
+\hline
+Condici\'on comprobada & Evaluaci\'on exacta en $j = 86$ & Estado \\
+\hline
+Terna pitag\'orica $g^2 = 289^2 z^2 + \tilde{u}^2$ & $56\,725^2 = 289^2 \cdot 173^2 + 26\,796^2 = 3\,217\,725\,625$ & Cumple \\
+Primera norma $K_1^2 + L_1^2 = 289 N_*$ & $12\,455^2 + 42\,680^2 = 1\,976\,709\,425 = 289 \cdot 6\,839\,825$ & Cumple \\
+Segunda norma $9 K_1^2 + L_1^2 = g^2$ & $9 \cdot 12\,455^2 + 42\,680^2 = 3\,217\,725\,625 = 56\,725^2$ & Cumple \\
+Filtros locales \path{pasaFiltrosN854} & $N_* \equiv 1\;(8),\; 11\;(17)\text{ NQR},\; 5\;(9)$ & Cumple \\
+Cota de franja aislada $N_* \le 6\,034\,536$ & $6\,839\,825 > 6\,034\,536$ & \textbf{Falla} \\
+Coprimidad $\gcd(g, N_*) = 1$ (Sec. 8.29) & $\gcd(56\,725,\, 6\,839\,825) = 25 \neq 1$ & \textbf{Falla} \\
+\hline
+\end{tabular}
+\tablacaption{Resumen del \'unico testigo entero exacto del bloque \texttt{f1\_08} ($j = 86$).}
+\label{tab:testigo975}
+\end{center}
+
+Este testigo certifica (\path{testigo_unico_y_necesidad_bloque_f1_08_975}) que las ecuaciones diof\'anticas $K_1^2 + L_1^2 = 289 N_*$ y $9 K_1^2 + L_1^2 = g^2$ junto con \path{pasaFiltrosN854} no son vacuamente vac\'ias en el bloque \path{f1_08}, y que tanto la cota $N_* \le 6\,034\,536$ como la coprimidad $\gcd(g, N_*) = 1$ ejercen una obstrucci\'on activa y real sobre el \'unico cuadrado perfecto existente en el bloque.
+\section{Paso 6: Correspondencia formal en Lean 4.36.0 y alcance honesto}
+
+El paquete formal del Teorema \#975 consta de dos m\'odulos Lean 4.36.0 + Mathlib compilados en modo estrictamente serial (\path{LEAN_NUM_THREADS=1}, \path{-j 1}, \path{LEAN_ACTIVOS: 0}):
+
+\begin{enumerate}
+\item \path{Teorema975BloqueF108.lean}: extracto puro autocontenido con las definiciones exactas de \path{FORMAL_N3/CierreAislado6M_8_55.lean} y la prueba por reducci\'on en el n\'ucleo (\path{by decide}) de
+\[
+\texttt{theorem f1\_08 : f1Libre 77 11 = true},
+\]
+verificada con \path{EXIT_CODE_1 = 0} y \textbf{cero axiomas} (\path{does not depend on any axioms}).
+\item \path{Teorema975BloqueF108Verificado.lean}: objetivo Lake que importa el m\'odulo \path{Teorema975BloqueF108} e imports focalizados de Mathlib (\path{Mathlib.Data.Int.GCD}, \path{Mathlib.Data.Nat.Prime.Int}, \path{Mathlib.RingTheory.Int.Basic}, \path{Mathlib.Tactic.Linarith}, \path{Mathlib.Tactic.NormNum}, \path{Mathlib.Tactic.Ring}), certificando con \path{EXIT_CODE_2 = 0}, $0$ errores, $0$ advertencias, $0$ \path{sorry}, $0$ \path{sorryAx} y sin \path{native_decide}:
+\begin{itemize}
+\item \path{f1_08}: $0$ axiomas;
+\item \path{identidad_pitagorica_y_paridad_f1_975}: \path{propext}, \path{Classical.choice}, \path{Quot.sound};
+\item \path{mod289_raices_K_de_g_975}: \path{propext}, \path{Classical.choice}, \path{Quot.sound};
+\item \path{exclusion_diofantica_bloque_f1_08_975}: \path{propext}, \path{Classical.choice}, \path{Quot.sound};
+\item \path{testigo_unico_y_necesidad_bloque_f1_08_975}: \path{propext}, \path{Classical.choice}, \path{Quot.sound};
+\item \path{teorema_975_maestro}: \path{propext}, \path{Classical.choice}, \path{Quot.sound}.
+\end{itemize}
+\end{enumerate}
+
+\medskip
+\noindent\textbf{Cierre de alcance.}
+Queda completamente demostrado y verificado en Lean 4 y SymPy el cierre diof\'antico del octavo bloque ($77 \le j \le 87$) de la F\'ormula 1 en la franja aislada $1 \le N_* \le 6\,034\,536$ de la Secci\'on 8.55, con caracterizaci\'on completa de su \'unico testigo entero exacto ($j = 86$, descartado doblemente por cota y por $\gcd = 25$). Permanecen abiertos la regi\'on $N_* \ge 6\,034\,553$ del sector $17 \mid m_G$, las restantes ramas abiertas de $N_3$ y el problema general $9/9$ para $\omega(E) \ge 4$.
+
+\end{document}

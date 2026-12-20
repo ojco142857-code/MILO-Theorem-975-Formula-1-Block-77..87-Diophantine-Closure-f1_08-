@@ -1,0 +1,27 @@
+﻿VERIFICACION FORMAL FINAL EN LEAN 4.36.0 + MATHLIB
+Teorema #975 de MILO (f1_08)
+Fecha local (Honda, Tolima): 2026-12-20 12:16:29
+Modo de ejecucion: serie (LEAN_NUM_THREADS=1, -j 1)
+EXIT_CODE_1 (Teorema975BloqueF108.lean): 0
+EXIT_CODE_2 (Teorema975BloqueF108Verificado.lean): 0
+Errores: 0 | Advertencias: 0 | sorry: 0 | sorryAx: 0 | native_decide: 0
+Axiomas reportados (#print axioms): exclusivamente axiomas estandar de Lean 4
+LEAN_ACTIVOS: 0
+
+'CuadradosMagicos3x3.Nivel3.Seccion8_55.CierreAislado6M.f1_08' does not depend on any axioms
+'CuadradosMagicos3x3.Nivel3.Seccion8_55.CierreAislado6M.f1_08' does not depend on any axioms
+'CuadradosMagicos3x3.Nivel3.Seccion8_55.CierreAislado6M.identidad_pitagorica_y_paridad_f1_975' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CuadradosMagicos3x3.Nivel3.Seccion8_55.CierreAislado6M.mod289_raices_K_de_g_975' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CuadradosMagicos3x3.Nivel3.Seccion8_55.CierreAislado6M.exclusion_diofantica_bloque_f1_08_975' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CuadradosMagicos3x3.Nivel3.Seccion8_55.CierreAislado6M.testigo_unico_y_necesidad_bloque_f1_08_975' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'CuadradosMagicos3x3.Nivel3.Seccion8_55.CierreAislado6M.teorema_975_maestro' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

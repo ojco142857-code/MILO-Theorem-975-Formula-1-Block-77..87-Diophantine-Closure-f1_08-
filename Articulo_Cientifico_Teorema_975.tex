@@ -1,0 +1,195 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,url}
+
+\setlength{\hoffset}{0cm}
+\setlength{\voffset}{0cm}
+\setlength{\oddsidemargin}{-0.04cm}
+\setlength{\evensidemargin}{-0.04cm}
+\setlength{\textwidth}{16cm}
+\setlength{\topmargin}{-0.04cm}
+\setlength{\headheight}{0cm}
+\setlength{\headsep}{0cm}
+\setlength{\textheight}{24.7cm}
+\setlength{\footskip}{1cm}
+\setlength{\emergencystretch}{3em}
+\def\UrlBreaks{\do\/\do\_\do\.\do\-}
+
+\title{\textbf{Cierre diof\'antico certificado del bloque \texttt{f1\_08} ($77 \le j \le 87$) en la franja aislada $N_* \le 6\,034\,536$ del sector $17 \mid m_G$}\\[0.4em]
+\large Teorema \#975 del \'Indice Maestro de MILO (\texttt{f1\_08})}
+\author{Guillermo Antonio Rojas Avil\'es\\
+MILO, Honda, Tolima, Colombia\\
+\url{https://cuadradosmagicos3x3.com/}}
+\date{20 de diciembre de 2026}
+
+\makeatletter
+\newcommand{\tablacaption}[1]{%
+  \refstepcounter{table}%
+  \par\smallskip\noindent\parbox{\textwidth}{\centering\small\textbf{Tabla \thetable:} #1}\par\medskip
+}
+\makeatother
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+En el marco del problema de los cuadrados m\'agicos $3\times 3$ de nueve cuadrados perfectos estrictamente positivos ($9/9$, $+z^2 > 0$, $z \in \mathbb{Z}_{>0}$, ocho sumas m\'agicas iguales y primitividad), el Nivel 3 de MILO ($\omega(E) = 3$) concentra su sector de frontera en la rama $c = 2$ con $17 \mid m_G$ y $\neg\operatorname{IsSquare}(N_* \bmod 17)$, donde el aislamiento aritm\'etico de la Secci\'on 8.53 reduce toda posible soluci\'on con $N_* \le 6\,034\,536$ al punto aislado $k_1 = t = m_0 = 1$ ($F = m_G = 289$). En la Secci\'on 8.55, el par\'ametro $|g|$ queda clasificado exactamente en dos f\'ormulas pitag\'oricas, y la primera (\emph{F\'ormula 1}, $g_1(j) = (83\,521 + (2j+1)^2)/2$, $0 \le j \le 203$) se descompone en $20$ bloques verificables en el n\'ucleo puro de Lean 4. En este art\'iculo presentamos y extendemos estructuralmente el \textbf{Teorema \#975} del \'Indice Maestro de MILO (\path{f1_08}), que certifica el octavo bloque ($77 \le j \le 87$, $11$ \'indices consecutivos). Demostramos en Lean 4.36.0 + Mathlib cuatro motores complementarios: (i) la identidad pitag\'orica universal de la F\'ormula 1 y la ley de paridad $g_1(j) \equiv 1 \pmod 4$, junto con las cotas exactas $53\,773 \le g_1(j) \le 57\,073$ y $17 \nmid g_1(j)$ en todo el bloque; (ii) el levantamiento de Hensel m\'odulo $289$ ($K_1 \equiv 61g \text{ o } 228g \pmod{289}$); (iii) el puente diof\'antico completo que deduce contradicci\'on para toda cu\'adrupla coprima $(N_*, g, K_1, L_1)$ del bloque en $1 \le N_* \le 6\,034\,536$; y (iv) la caracterizaci\'on exacta del \textbf{\'unico testigo entero} del bloque que supera la criba de $15$ m\'odulos cuadr\'aticos ($j = 86$, $g = 56\,725$, $K_1 = 12\,455$, $L_1 = 42\,680$, $N_* = 6\,839\,825$), el cual satisface todas las ecuaciones diof\'anticas y \path{pasaFiltrosN854}, pero queda doblemente excluido por $N_* > 6\,034\,536$ y $\gcd(g, N_*) = 25 \neq 1$.
+\end{abstract}
+
+\noindent\textbf{Palabras clave:} cuadrado m\'agico de cuadrados $3\times 3$, Nivel 3 ($\omega(E) = 3$), levantamiento de Hensel m\'odulo $289$, criba de residuos cuadr\'aticos, verificaci\'on formal en Lean 4, Proyecto MILO.
+
+\section{Introducci\'on y alcance del resultado}
+
+El problema abierto del cuadrado m\'agico $3\times 3$ de cuadrados perfectos pide hallar nueve enteros positivos distintos cuyos cuadrados formen una matriz $3\times 3$ primitiva cuyas ocho l\'ineas (tres filas, tres columnas y dos diagonales) tengan la misma suma m\'agica $3E^2$, donde $E \in \mathbb{Z}_{>0}$ es la ra\'iz central. El problema fue estudiado sistem\'aticamente desde perspectivas diof\'anticas y de geometr\'ia aritm\'etica por Bremner~\cite{bremner}, Cain~\cite{cain}, Rome y Yamagishi~\cite{romeyamagishi}, y Auel y Singer~\cite{auelsinger}.
+
+En la estratificaci\'on de MILO seg\'un el n\'umero de factores primos distintos $\omega(E)$ de la ra\'iz central $E$, los niveles $N_1$ ($\omega(E) = 1$) y $N_2$ ($\omega(E) = 2$) se encuentran completamente cerrados. En el Nivel 3 ($N_3$, $\omega(E) = 3$), una de las ramas estructurales m\'as relevantes de $c = 2$ es el sector $17 \mid m_G$ con $\neg\operatorname{IsSquare}(N_* \bmod 17)$. En la Secci\'on 8.53 se demostr\'o el aislamiento param\'etrico que fuerza $k_1 = t = m_0 = 1$ ($F = m_G = 289$) en toda la franja $1 \le N_* \le 6\,034\,536$, reduciendo el sistema a las dos ecuaciones acopladas
+\begin{equation}\label{eq:sistema6m}
+K_1^2 + L_1^2 = 289 N_*, \qquad 9 K_1^2 + L_1^2 = g^2,
+\end{equation}
+junto con la terna pitag\'orica $g^2 = 289^2 z^2 + \tilde{u}^2$ ($z \neq 0$, $\tilde{u} \neq 0$), la coprimidad $\gcd(|g|, N_*) = 1$ (Secci\'on 8.29), $17 \nmid g$, y los filtros locales de \path{pasaFiltrosN854}: $N_* \equiv 1 \pmod 8$, $N_* \bmod 17 \in \{3,5,6,7,10,11,12,14\}$ y $(3 \nmid N_* \lor 9 \mid N_*)$.
+
+En la Secci\'on 8.55 (\path{FORMAL_N3/CierreAislado6M_8_55.lean}) se clasific\'o todo $|g|$ admisible hasta $N_* \le 6\,034\,536$ en dos f\'ormulas finitas: la \emph{F\'ormula 1} ($R_1 \cup R_3$, $\tilde{u}$ par),
+\[
+g_1(j) = \frac{83\,521 + (2j+1)^2}{2}, \qquad 0 \le j \le 203,
+\]
+y la \emph{F\'ormula 2} ($R_2$, $\tilde{u}$ impar), $g_2(j) = 83\,521 + 4 j^2$ ($1 \le j \le 102$). Para garantizar verificaci\'on r\'apida, pura y sin compilador externo (\path{native_decide}) en el n\'ucleo de Lean 4, la F\'ormula 1 se particion\'o en $20$ bloques cortos \path{f1_01}--\path{f1_20}. El objeto de este art\'iculo es el \textbf{Teorema \#975} (\path{f1_08}), octavo bloque de dicha partici\'on ($77 \le j \le 87$), junto con su extensi\'on estructural completa.
+
+\medskip
+\noindent\textbf{Enunciado formal del Teorema \#975 (\path{f1_08}) y su extensi\'on diof\'antica.}
+\begin{enumerate}
+\item (\emph{Extracto puro \#975}) En el n\'ucleo de Lean 4 se cumple incondicionalmente
+\[
+\texttt{f1Libre 77 11 = true},
+\]
+sin depender de ning\'un axioma.
+\item (\emph{Puente diof\'antico}) Para todo $j \in \mathbb{N}$ con $77 \le j \le 87$ y cualesquiera enteros $N_*, g, K_1, L_1 \in \mathbb{Z}$ tales que $|g| = g_1(j)$, $1 \le N_* \le 6\,034\,536$, \path{pasaFiltrosN854}$(N_*) = \texttt{true}$, $\gcd(|g|, N_*) = 1$, $K_1^2 + L_1^2 = 289 N_*$ y $9 K_1^2 + L_1^2 = g^2$, se obtiene contradicci\'on (\path{False}).
+\item (\emph{Testigo \'unico y necesidad}) Entre los $1\,408$ pares activos $(g, K_1)$ del bloque con $9 K_1^2 \le g^2$ y $K_1 \equiv \pm 61 g \pmod{289}$, exactamente $1\,407$ son eliminados por la criba cuadr\'atica \path{pasaQR6M}, y el \'unico superviviente es el cuadrado perfecto exacto $(j, g, K_1, L_1, N_*) = (86, 56\,725, 12\,455, 42\,680, 6\,839\,825)$, que satisface~\eqref{eq:sistema6m} y \path{pasaFiltrosN854}, pero falla doblemente por $N_* = 6\,839\,825 > 6\,034\,536$ y $\gcd(g, N_*) = 25 \neq 1$.
+\end{enumerate}
+
+\medskip
+\noindent\textbf{Delimitaci\'on honesta del alcance.}
+El Teorema \#975 y su extensi\'on diof\'antica cierran incondicionalmente el octavo bloque ($77 \le j \le 87$) de la F\'ormula 1 en la franja aislada $1 \le N_* \le 6\,034\,536$ del sector $17 \mid m_G$, $\neg\operatorname{IsSquare}(N_* \bmod 17)$ (y, junto con los dem\'as $29$ bloques de la Secci\'on 8.55 y la franja puente $[6\,034\,537, 6\,034\,552]$, elevan el umbral certificado de ese sector a $N_* \ge 6\,034\,553$). Este resultado \emph{no} cierra por s\'i solo las franjas superiores $N_* \ge 6\,034\,553$, ni los dem\'as sectores de $c = 2$ y $c = 1$ de $N_3$, ni el cierre global de $N_3$, ni el problema general $9/9$ para $\omega(E) \ge 4$.
+
+\section{Reducci\'on aritm\'etica y motores estructurales}
+
+\subsection{Motor 1: identidad pitag\'orica, paridad y no divisibilidad por $17$}
+
+Para todo $j \in \mathbb{N}$, al definir $z = 2j + 1$, $g_1(j) = (83\,521 + z^2)/2$ y $\tilde{u}_1(j) = (83\,521 - z^2)/2$, se obtiene la forma cerrada entera
+\begin{align*}
+g_1(j) &= 41\,761 + 2 j(j+1), \\
+\tilde{u}_1(j) &= 41\,760 - 2 j(j+1).
+\end{align*}
+Como $2 \mid j(j+1)$ para todo $j \in \mathbb{N}$ y $41\,761 \equiv 1 \pmod 4$, se sigue inmediatamente la ley universal
+\[
+g_1(j) \equiv 1 \pmod 4,
+\]
+lo cual garantiza que todo valor $g_1(j)$ es impar sin excepci\'on. Multiplicando por $4$ y recordando que $83\,521 = 289^2$, se verifica algebraicamente la terna pitag\'orica exacta
+\begin{align*}
+4 g_1(j)^2 &= (83\,521 + z^2)^2 \\
+           &= 4 \cdot 289^2 z^2 + (83\,521 - z^2)^2 \\
+           &= 4 \bigl(289^2 z^2 + \tilde{u}_1(j)^2\bigr),
+\end{align*}
+de donde $g_1(j)^2 = 289^2 (2j+1)^2 + \tilde{u}_1(j)^2$. Adem\'as, reduciendo m\'odulo $17$, $2 g_1(j) \equiv (2j+1)^2 \pmod{17}$, por lo que $17 \mid g_1(j) \iff 17 \mid (2j+1)$. En el bloque \path{f1_08} ($77 \le j \le 87$), el par\'ametro impar $z = 2j+1$ recorre $\{155, 157, \dots, 175\}$, estrictamente comprendido entre los m\'ultiplos impares consecutivos $9 \cdot 17 = 153$ y $11 \cdot 17 = 187$. En consecuencia, \textbf{los $11$ \'indices del bloque son activos}: satisfacen $53\,773 \le g_1(j) \le 57\,073 < 125\,282$, $g_1(j)$ impar y $17 \nmid g_1(j)$.
+
+\subsection{Motor 2: levantamiento de Hensel m\'odulo $289$}
+
+Restando las dos ecuaciones de~\eqref{eq:sistema6m} se obtiene $g^2 - 8 K_1^2 = 289 N_*$, luego $289 \mid (g^2 - 8 K_1^2)$. Utilizando la identidad aritm\'etica exacta
+\[
+8 \cdot 61^2 = 29\,768 = 103 \cdot 289 + 1,
+\]
+se deduce la factorizaci\'on m\'odulo $289$:
+\begin{align*}
+8 (K_1 - 61 g)(K_1 + 61 g) &= 8 K_1^2 - (103 \cdot 289 + 1) g^2 \\
+                           &= -(g^2 - 8 K_1^2) - 289 (103 g^2) \equiv 0 \pmod{289}.
+\end{align*}
+Como $\gcd(289, 8) = 1$, se tiene $289 \mid (K_1 - 61 g)(K_1 + 61 g)$. Si $17$ dividiera a ambos factores, dividir\'ia a su diferencia $122 g$, pero $\gcd(17, 122) = 1$ y $17 \nmid g$, lo que es imposible. Por primalidad de $17$, el factor $289 = 17^2$ divide completamente a uno de los dos par\'entesis, y como $-61 \equiv 228 \pmod{289}$, resulta la dicotom\'ia exacta
+\[
+|K_1| \equiv 61 |g| \pmod{289} \qquad \text{o} \qquad |K_1| \equiv 228 |g| \pmod{289}.
+\]
+
+\subsection{Motor 3: puente diof\'antico y acotaci\'on del cociente $q$}
+
+De $9 K_1^2 + L_1^2 = g^2$ se deduce $9 K_1^2 \le g^2$, es decir, $3 |K_1| \le |g|$. En todo el bloque $77 \le j \le 87$ se cumple $|g| \le 57\,073$, lo que implica
+\[
+|K_1| \le \left\lfloor \frac{57\,073}{3} \right\rfloor = 19\,024, \qquad q = \left\lfloor \frac{|K_1|}{289} \right\rfloor \le \left\lfloor \frac{19\,024}{289} \right\rfloor = 65 < 150.
+\]
+Por tanto, el barrido finito $0 \le q < 150$ implementado en \path{raizLibre6M} (particionado en tres tramos de $50$ valores en \path{allRange}) cubre holgadamente el $100\%$ de los posibles cocientes $q$ del bloque. Para cada par $(g, K_1)$ con $9 K_1^2 \le g^2$, la cantidad $L_1^2 = g^2 - 9 K_1^2$ debe pasar la criba de residuos cuadr\'aticos \path{pasaQR6M} sobre los $15$ m\'odulos
+\[
+\{16, 9, 5, 7, 11, 13, 19, 23, 29, 31, 37, 41, 43, 47, 53\},
+\]
+cuya solidez (\path{pasaQR6M_sq_975}) se demuestra una vez por m\'odulo mediante \path{sq_mod_sound_975}. Si sobrevive, el entero $N_* = (g^2 - 8 K_1^2)/289$ se contrasta contra $1 \le N_* \le 6\,034\,536$, \path{pasaFiltrosN854} y $\gcd(|g|, N_*) = 1$. El hecho certificado \path{f1_08 : f1Libre 77 11 = true} cierra as\'i toda soluci\'on diof\'antica del bloque.
+
+\section{An\'alisis exacto del bloque \texttt{f1\_08} y testigo \'unico $j = 86$}
+
+La verificaci\'on independiente en aritm\'etica exacta mediante SymPy (\path{PRUEBAS/verificar_teorema_975_sympy.py}) audita los $11$ \'indices del bloque $77 \le j \le 87$. La Tabla~\ref{tab:bloque975} resume cada \'indice: valor $z = 2j+1$, $g_1(j)$, $\tilde{u}_1(j)$, resto $g_1(j) \bmod 17$, n\'umero de pares activos con $9 K_1^2 \le g_1(j)^2$ en las ramas $61g$ y $228g$, y supervivientes tras \path{pasaQR6M}.
+
+\begin{center}
+\small
+\begin{tabular}{|r|r|r|r|r|r|r|l|}
+\hline
+$j$ & $z$ & $g_1(j)$ & $\tilde{u}_1(j)$ & $g \bmod 17$ & Pares & QR & Factorizaci\'on de $g_1(j)$ \\
+\hline
+77 & 155 & 53\,773 & 29\,748 &  2 & 125 & 0 & $53\,773$ (primo) \\
+78 & 157 & 54\,085 & 29\,436 &  8 & 125 & 0 & $5 \cdot 29 \cdot 373$ \\
+79 & 159 & 54\,401 & 29\,120 &  1 & 126 & 0 & $54\,401$ (primo) \\
+80 & 161 & 54\,721 & 28\,800 & 15 & 127 & 0 & $54\,721$ (primo) \\
+81 & 163 & 55\,045 & 28\,476 & 16 & 126 & 0 & $5 \cdot 101 \cdot 109$ \\
+82 & 165 & 55\,373 & 28\,148 &  4 & 128 & 0 & $55\,373$ (primo) \\
+83 & 167 & 55\,705 & 27\,816 & 13 & 129 & 0 & $5 \cdot 13 \cdot 857$ \\
+84 & 169 & 56\,041 & 27\,480 &  9 & 129 & 0 & $56\,041$ (primo) \\
+85 & 171 & 56\,381 & 27\,140 &  9 & 130 & 0 & $13 \cdot 4\,337$ \\
+86 & 173 & 56\,725 & 26\,796 & 13 & 131 & 1 & $5^2 \cdot 2\,269$ \\
+87 & 175 & 57\,073 & 26\,448 &  4 & 132 & 0 & $57\,073$ (primo) \\
+\hline
+\textbf{Total} & --- & --- & --- & --- & \textbf{1\,408} & \textbf{1} & \textbf{0 supervivientes coprimos} \\
+\hline
+\end{tabular}
+\tablacaption{Conteo exacto de los $11$ \'indices del bloque \texttt{f1\_08} ($77 \le j \le 87$). Todos son activos ($g_1(j) \equiv 1 \pmod 4$, $17 \nmid g_1(j)$).}
+\label{tab:bloque975}
+\end{center}
+
+El hallazgo estructural m\'as notable de esta auditor\'ia es que, de los $1\,408$ pares activos $(g, K_1)$, exactamente $1\,407$ son eliminados por la criba cuadr\'atica \path{pasaQR6M}, y el \textbf{\'unico superviviente} corresponde a $j = 86$, rama $c = 61$, $q = 43$:
+\begin{align*}
+g &= 56\,725 = 5^2 \cdot 2\,269, & \tilde{u} &= 26\,796, & z &= 173, \\
+K_1 &= 12\,455 = 5 \cdot 2\,491, & L_1 &= 42\,680 = 5 \cdot 8\,536, & N_* &= 6\,839\,825 = 5^2 \cdot 273\,593.
+\end{align*}
+Este testigo es un cuadrado perfecto genuino ($L_1^2 = 1\,821\,582\,400 = 42\,680^2$) que verifica simult\'aneamente las tres ecuaciones diof\'anticas y todos los filtros locales de \path{pasaFiltrosN854}: $N_* \equiv 1 \pmod 8$, $N_* \equiv 11 \pmod{17}$ (no residuo cuadr\'atico) y $N_* \equiv 5 \pmod 9$. Sin embargo, queda \textbf{doblemente descartado}:
+\begin{enumerate}
+\item \emph{Exceso de cota:} $N_* = 6\,839\,825 > 6\,034\,536$, por lo que se ubica fuera de la franja aislada.
+\item \emph{Obstrucci\'on de coprimidad (Secci\'on 8.29):} $\gcd(g, N_*) = \gcd(56\,725,\, 6\,839\,825) = 25 > 1$, reflejando el factor com\'un $5 \mid K_1, L_1$ y $25 \mid g, N_*$.
+\end{enumerate}
+Este doble descarte tiene una consecuencia fuerte: demuestra que el bloque $77 \le j \le 87$ no solo carece de soluciones coprimas en $1 \le N_* \le 6\,034\,536$, sino que \emph{no posee ninguna soluci\'on coprima en todo $\mathbb{Z}_{>0}$}, pues el \'unico cuadrado perfecto real del bloque ya viola la coprimidad $\gcd(g, N_*) = 1$.
+
+\section{Verificaci\'on formal en Lean 4.36.0 + Mathlib}
+
+La formalizaci\'on completa se compone de dos archivos compilados en serie (\path{LEAN_NUM_THREADS=1}, \path{-j 1}, \path{LEAN_ACTIVOS: 0}): el extracto puro \path{Teorema975BloqueF108.lean} y el objetivo Lake verificado \path{Teorema975BloqueF108Verificado.lean}. Ambos terminaron con \path{EXIT_CODE = 0}, $0$ errores, $0$ advertencias, $0$ \path{sorry}, $0$ \path{sorryAx} y sin \path{native_decide}. La Tabla~\ref{tab:lean975} resume las declaraciones certificadas y sus axiomas reportados por \path{#print axioms}.
+
+\begin{center}
+\footnotesize
+\begin{tabular}{|p{5.0cm}|p{5.8cm}|p{3.9cm}|}
+\hline
+Declaraci\'on Lean 4 & Contenido matem\'atico certificado & Axiomas (\path{#print axioms}) \\
+\hline
+\path{f1_08} & Teorema \#975 puro: \path{f1Libre 77 11 = true} & Ninguno ($0$ axiomas) \\
+\path{identidad_pitagorica_y_paridad_f1_975} & Terna pitag\'orica, $g_1(j) \equiv 1 \pmod 4$, cotas y $17 \nmid g_1(j)$ en $[77, 87]$ & \path{propext}, \path{Classical.choice}, \path{Quot.sound} \\
+\path{mod289_raices_K_de_g_975} & Levantamiento de Hensel $\bmod\,289$: $K \equiv 61g \lor 228g$ & \path{propext}, \path{Classical.choice}, \path{Quot.sound} \\
+\path{exclusion_diofantica_bloque_f1_08_975} & Puente diof\'antico: ausencia de soluciones coprimas en $[77,87]$ & \path{propext}, \path{Classical.choice}, \path{Quot.sound} \\
+\path{testigo_unico_y_necesidad_bloque_f1_08_975} & Testigo \'unico $j = 86$: soluci\'on exacta con $N_* > 6\,034\,536$ y $\gcd = 25$ & \path{propext}, \path{Classical.choice}, \path{Quot.sound} \\
+\path{teorema_975_maestro} & Conjunci\'on maestra del Teorema \#975 y sus motores & \path{propext}, \path{Classical.choice}, \path{Quot.sound} \\
+\hline
+\end{tabular}
+\tablacaption{Correspondencia formal en Lean 4.36.0 + Mathlib para el Teorema \#975 de MILO.}
+\label{tab:lean975}
+\end{center}
+
+\begin{thebibliography}{9}
+\bibitem{bremner} A. Bremner, \emph{On squares of squares}, Acta Arithmetica \textbf{88} (1999), 289--297.
+\bibitem{cain} A. J. Cain, \emph{On the $3\times 3$ magic square of squares problem}, manuscrito t\'ecnico y notas diof\'anticas (2019).
+\bibitem{romeyamagishi} N. Rome y S. Yamagishi, \emph{On the $3\times 3$ magic square of squares}, preimpreso arXiv (2024).
+\bibitem{auelsinger} A. Auel y J. Singer, \emph{Arithmetic geometry of $3\times 3$ magic squares of squares}, notas de investigaci\'on (2025).
+\bibitem{milo855} G. A. Rojas Avil\'es, \emph{M\'odulo formal \path{FORMAL_N3/CierreAislado6M_8_55.lean}}, l\'ineas 1--744 (Teorema \#975 \path{f1_08} en la l\'inea 212), Proyecto MILO, 2026.
+\bibitem{demo975} G. A. Rojas Avil\'es, \emph{Demostraci\'on completa del Teorema \#975 de MILO (\path{f1_08})}, documento adjunto \path{Demostracion_Completa_Teorema_975.pdf}, Proyecto MILO, 2026.
+\end{thebibliography}
+
+\end{document}
